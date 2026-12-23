@@ -1,0 +1,12 @@
+{
+  "policy_id": "DEMO-REFUND-001",
+  "version": "1.0",
+  "policy_name": "Demo Refund Eligibility Policy",
+  "refund_window_days": 30,
+  "require_proof_of_purchase": true,
+  "eligible_conditions": [
+    "unused",
+    "damaged",
+    "defective"
+  ]
+}

@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and local configuration
+.venv/
+venv/
+.env
+.env.*
+
+# Local databases and SQLite sidecar files
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite3
+data/*.sqlite3-*
+
+# Logs and local runtime files
+*.log
+.DS_Store
+!/.env.example
+
+# Local backups and development snapshots
+/backups/
+/backend_backup_*/
+/proofloop_backup_*/
+/proofloop_v*_backup_*/
+/v*_backup_*/
+
+# Local data and private notes
+/data/*
+!/data/.gitkeep
+/mission003_context.txt
+
+# Individual source backups
+*.bak
+*.bak_*
+*.backup
+*_backup
+*_backup_*
+*.v*_backup

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROOFLOOP | Investigation Console</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0b1020; --panel:#121a2d; --panel2:#182238;
+  --line:#26334d; --text:#e8eefb; --muted:#94a3bd;
+  --blue:#65a6ff; --green:#48d6a0; --red:#ff7185;
+  --yellow:#f4c76a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 5%;border-bottom:1px solid var(--line);
+display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;letter-spacing:2px}
+.brand span{color:var(--blue)}
+.subtitle{font-size:12px;color:var(--muted);margin-top:4px}
+main{max-width:1400px;margin:auto;padding:24px 5%}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+input,button,select,textarea{font:inherit;border-radius:8px;
+border:1px solid var(--line);padding:10px;background:var(--panel2);
+color:var(--text)}
+input,textarea{min-width:0}
+button{cursor:pointer;background:#203b65;border-color:#31588c}
+button:hover{filter:brightness(1.2)}
+button.secondary{background:var(--panel2)}
+button.danger{background:#542536;border-color:#84384e}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);
+border-radius:13px;padding:17px;margin-bottom:17px;min-width:0}
+.metric{font-size:28px;font-weight:750;margin-top:8px}
+.muted{color:var(--muted);font-size:13px}
+.section-title{font-size:17px;font-weight:700;margin:0 0 14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:17px}
+.case{padding:13px;border:1px solid var(--line);border-radius:9px;
+margin-bottom:9px;cursor:pointer;background:var(--panel2)}
+.case:hover,.case.active{border-color:var(--blue)}
+.case strong{display:block;margin-bottom:5px;overflow-wrap:anywhere}
+.status{display:inline-block;border-radius:20px;padding:4px 9px;
+font-size:11px;background:#26334d;color:#cbd8ef}
+.status.approved,.status.verified,.status.ready_for_review{color:var(--green)}
+.status.rejected,.status.failed{color:var(--red)}
+.status.awaiting_evidence,.status.evidence_review{color:var(--yellow)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions input{flex:1;min-width:100px}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c7d5ef;
+font-size:12px;background:#0b1222;padding:12px;border-radius:8px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#message{margin:10px 0;color:var(--yellow);font-size:13px}
+#caseDetails{overflow-wrap:anywhere}
+.item{border-bottom:1px solid var(--line);padding:10px 0;font-size:13px}
+.item:last-child{border:0}
+.small{font-size:11px;color:var(--muted)}
+
+.run-card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0;min-width:0}
+.run-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.run-id{font-size:12px;overflow-wrap:anywhere;color:var(--text)}
+.run-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.run-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.run-actions button{font-size:12px}
+.integrity{display:inline-flex;border-radius:20px;padding:5px 9px;font-size:11px;background:#26334d;color:var(--muted)}
+.integrity.valid{background:#123b32;color:var(--green)}
+.integrity.invalid{background:#542536;color:var(--red)}
+.run-output{margin-top:12px;max-height:420px;overflow:auto;display:none}
+.status.ready_for_human_decision,.status.completed{color:var(--green)}
+.status.error,.status.failed{color:var(--red)}
+.status.incomplete,.status.review_required{color:var(--yellow)}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.layout{grid-template-columns:1fr}}
+@media(max-width:430px){main{padding:16px 4%}.grid{gap:8px}
+.panel{padding:13px}.metric{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <div class="brand">PROOF<span>LOOP</span></div>
+  <div class="subtitle">Evidence-grounded investigation console · v2.1.0</div>
+ </div>
+ <div class="muted" id="connection">Connecting...</div>
+</header>
+
+<main>
+ <div class="toolbar">
+  <input id="apiKey" type="password" placeholder="API key (if required)"
+         autocomplete="off" aria-label="API key">
+  <button id="saveKey">Connect</button>
+  <button class="secondary" id="refresh">Refresh data</button>
+ </div>
+ <div id="message">Loading dashboard...</div>
+
+ <section class="grid">
+  <div class="panel"><div class="muted">Total cases</div><div class="metric" id="total">—</div></div>
+  <div class="panel"><div class="muted">Awaiting evidence</div><div class="metric" id="awaiting">—</div></div>
+  <div class="panel"><div class="muted">Ready for review</div><div class="metric" id="ready">—</div></div>
+  <div class="panel"><div class="muted">Approved</div><div class="metric" id="approved">—</div></div>
+ </section>
+
+ <div class="layout" style="margin-top:17px">
+  <section class="panel">
+   <div class="row">
+    <h2 class="section-title">Case investigations</h2>
+    <span class="muted" id="caseCount">0 cases</span>
+   </div>
+   <div id="caseList"></div>
+  </section>
+
+  <section class="panel" id="caseDetails">
+   <h2 class="section-title">Investigation details</h2>
+   <p class="muted">Select a case to inspect its evidence, decisions and history.</p>
+  </section>
+ </div>
+
+ <section class="panel">
+  <div class="row">
+   <h2 class="section-title">Persistent investigations</h2>
+   <span class="muted">Hash-chain integrity</span>
+  </div>
+  <div id="persistentList" class="muted">Loading...</div>
+ </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let selectedCase = null;
+let casesCache = [];
+
+function safe(value) {
+ return String(value ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function status(value) {
+ const v = String(value || "unknown");
+ return `<span class="status ${safe(v)}">${safe(v.replaceAll("_"," "))}</span>`;
+}
+function message(value) { $("message").textContent = value; }
+
+async function api(path, options={}) {
+ const key = sessionStorage.getItem("proofloop_key") || "";
+ const headers = {"Content-Type":"application/json",...(options.headers||{})};
+ if (key) headers["X-Proofloop-Key"] = key;
+ const response = await fetch(path,{...options,headers});
+ let data;
+ try { data = await response.json(); } catch { data = {}; }
+ if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+ return data;
+}
+
+$("saveKey").onclick = async () => {
+ sessionStorage.setItem("proofloop_key",$("apiKey").value.trim());
+ await refreshAll();
+};
+$("apiKey").value = sessionStorage.getItem("proofloop_key") || "";
+$("refresh").onclick = refreshAll;
+
+async function refreshAll() {
+ message("Refreshing dashboard...");
+ try {
+  const [caseData, stats] = await Promise.all([
+   api("/api/v1/cases?limit=100"),
+   api("/api/v1/stats")
+  ]);
+  casesCache = caseData.cases || [];
+  $("total").textContent = casesCache.length;
+  $("awaiting").textContent = casesCache.filter(c=>c.status==="awaiting_evidence").length;
+  $("ready").textContent = casesCache.filter(c=>c.status==="ready_for_review").length;
+  $("approved").textContent = casesCache.filter(c=>c.status==="approved").length;
+  $("caseCount").textContent = `${casesCache.length} cases`;
+  $("connection").textContent = "● Backend connected";
+  $("connection").style.color = "var(--green)";
+  renderCases();
+  await loadPersistent();
+  if (selectedCase && casesCache.some(c=>c.case_id===selectedCase)) {
+   await openCase(selectedCase);
+  }
+  message("Dashboard updated.");
+ } catch(error) {
+  $("connection").textContent = "Connection or permission issue";
+  $("connection").style.color = "var(--red)";
+  message(error.message);
+ }
+}
+
+function renderCases() {
+ const list = $("caseList");
+ if (!casesCache.length) {
+  list.innerHTML = '<p class="muted">No cases have been created yet.</p>';
+  return;
+ }
+ list.innerHTML = casesCache.map(c=>`
+  <div class="case ${selectedCase===c.case_id?"active":""}"
+       data-id="${safe(c.case_id)}">
+   <strong>${safe(c.description || c.incident_type || "Investigation")}</strong>
+   <div class="muted">${safe(c.incident_type || "general")} · ${safe(c.priority || "normal")}</div>
+   <div style="margin-top:8px">${status(c.status)}</div>
+   <div class="small" style="margin-top:7px">${safe(c.case_id)}</div>
+  </div>`).join("");
+ list.querySelectorAll(".case").forEach(el=>{
+  el.onclick=()=>openCase(el.dataset.id);
+ });
+}
+
+async function openCase(id) {
+ selectedCase=id;
+ renderCases();
+ const panel=$("caseDetails");
+ panel.innerHTML='<h2 class="section-title">Investigation details</h2><p class="muted">Loading...</p>';
+ try {
+  const [c,e,ev]=await Promise.all([
+   api(`/api/v1/cases/${encodeURIComponent(id)}`),
+   api(`/api/v1/cases/${encodeURIComponent(id)}/evidence`),
+   api(`/api/v1/cases/${encodeURIComponent(id)}/events`)
+  ]);
+  const evidence=e.evidence || [];
+  const events=ev.events || [];
+  panel.innerHTML=`
+   <h2 class="section-title">Investigation details</h2>
+   <div class="muted">Case ID</div><div class="small">${safe(id)}</div>
+   <hr>
+   <div class="row"><strong>Current status</strong>${status(c.status)}</div>
+   <p>${safe(c.description || "No description available.")}</p>
+   <div class="muted">Incident: ${safe(c.incident_type || "unknown")}</div>
+   <hr>
+   <strong>Evidence (${evidence.length})</strong>
+   <div>${evidence.length ? evidence.map(x=>`
+    <div class="item"><strong>${safe(x.evidence_id || x.id || "Evidence item")}</strong>
+    <div>${safe(x.description || x.content || x.source || "")}</div>
+    <div style="margin-top:5px">${status(x.status || x.review_status)}</div></div>
+   `).join("") : '<p class="muted">No evidence submitted.</p>'}</div>
+   <hr>
+   <strong>Decision controls</strong>
+   <input id="actor" placeholder="Reviewer name" value="Human reviewer" style="width:100%;margin-top:9px">
+   <textarea id="reason" placeholder="Reason for decision" rows="2" style="width:100%;margin-top:8px"></textarea>
+   <div class="actions">
+    <button id="approve">Approve case</button>
+    <button class="danger" id="reject">Reject case</button>
+   </div>
+   <hr>
+   <strong>Controlled execution</strong>
+   <div class="actions">
+    <input id="amount" type="number" min="1" value="1250" placeholder="Amount in paise">
+    <input id="currency" value="INR" maxlength="3">
+   </div>
+   <div class="actions"><button id="execute">Run simulated refund</button></div>
+   <div class="small">Execution uses the backend simulator. It does not transfer real money.</div>
+   <hr>
+   <strong>Case event history (${events.length})</strong>
+   <div>${events.length ? events.slice().reverse().map(x=>`
+    <div class="item"><strong>${safe(x.event_type || "Event")}</strong>
+    <div class="small">${safe(x.timestamp || "")}</div>
+    <div class="muted">${safe(JSON.stringify(x.details || {}))}</div></div>
+   `).join("") : '<p class="muted">No events found.</p>'}</div>
+  `;
+  $("approve").onclick=()=>makeDecision("approve");
+  $("reject").onclick=()=>makeDecision("reject");
+  $("execute").onclick=executeRefund;
+ } catch(error) {
+  panel.innerHTML=`<h2 class="section-title">Investigation details</h2><p>${safe(error.message)}</p>`;
+ }
+}
+
+async function makeDecision(choice) {
+ const actor=$("actor").value.trim();
+ const reason=$("reason").value.trim();
+ if(!actor || !reason) {message("Enter the reviewer name and decision reason.");return;}
+ if(!confirm(`Confirm human decision: ${choice}?`)) return;
+ try {
+  await api(`/api/v1/cases/${encodeURIComponent(selectedCase)}/decision`,{
+   method:"POST",body:JSON.stringify({decision:choice,actor,reason})
+  });
+  message(`Decision recorded: ${choice}.`);
+  await refreshAll();
+ } catch(error) {message(error.message);}
+}
+
+async function executeRefund() {
+ const amount=Number($("amount").value);
+ const currency=$("currency").value.trim().toUpperCase();
+ if(!Number.isSafeInteger(amount)||amount<=0||!/^[A-Z]{3}$/.test(currency)){
+  message("Enter a positive whole amount and a three-letter currency.");return;
+ }
+ if(!confirm("Run the simulated refund? No real payment will be made.")) return;
+ try {
+  const result=await api(`/api/v1/cases/${encodeURIComponent(selectedCase)}/execute`,{
+   method:"POST",
+   body:JSON.stringify({
+    amount_minor:amount,currency,
+    idempotency_key:"dashboard-"+crypto.randomUUID()
+   })
+  });
+  const action=result.action;
+  message("Simulated execution created. Starting independent verification...");
+  const verified=await api(`/api/v1/actions/${encodeURIComponent(action.action_id)}/verify`,{
+   method:"POST",body:JSON.stringify({})
+  });
+  message("Execution and verification completed. Check the case event history and action result.");
+  alert(JSON.stringify(verified,null,2));
+  await refreshAll();
+ } catch(error) {message(error.message);}
+}
+
+async function loadPersistent() {
+ const host = $("persistentList");
+ try {
+  const data = await api("/api/v1/persistent-investigations");
+  const runs = data.investigations || [];
+
+  if (!runs.length) {
+   host.textContent = "No persistent investigation runs recorded yet.";
+   return;
+  }
+
+  host.innerHTML = "";
+
+  for (const run of runs) {
+   const id = run.run_id;
+   const item = document.createElement("article");
+   item.className = "run-card";
+
+   const top = document.createElement("div");
+   top.className = "run-top";
+
+   const identity = document.createElement("div");
+   identity.style.minWidth = "0";
+
+   const heading = document.createElement("strong");
+   heading.className = "run-id";
+   heading.textContent = id;
+
+   const statusLine = document.createElement("div");
+   statusLine.className = "run-meta";
+   statusLine.innerHTML = status(run.status || "recorded");
+
+   identity.append(heading, statusLine);
+
+   const integrity = document.createElement("span");
+   integrity.className = "integrity";
+   integrity.textContent = "Not checked";
+
+   top.append(identity, integrity);
+
+   const traceOutput = document.createElement("pre");
+   traceOutput.className = "run-output";
+
+   const actions = document.createElement("div");
+   actions.className = "run-actions";
+
+   const verifyBtn = document.createElement("button");
+   verifyBtn.className = "secondary";
+   verifyBtn.textContent = "Verify proof ledger";
+
+   verifyBtn.onclick = async () => {
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = "Verifying...";
+
+    try {
+     const result = await api(
+      `/api/v1/persistent-investigations/${encodeURIComponent(id)}/verify`
+     );
+
+     const valid = result.valid === true;
+     integrity.className = `integrity ${valid ? "valid" : "invalid"}`;
+     integrity.textContent = valid
+      ? "● Integrity valid"
+      : "● Integrity invalid";
+
+     traceOutput.textContent = [
+      `Investigation: ${id}`,
+      `Integrity: ${valid ? "VALID" : "INVALID"}`,
+      `Checked events: ${result.checked_events ?? "Not reported"}`,
+      `Final hash: ${result.final_hash ?? "Not reported"}`
+     ].join("\n");
+
+     traceOutput.style.display = "block";
+    } catch (error) {
+     integrity.className = "integrity invalid";
+     integrity.textContent = "Verification error";
+     traceOutput.textContent = `Investigation: ${id}\n${error.message}`;
+     traceOutput.style.display = "block";
+    } finally {
+     verifyBtn.disabled = false;
+     verifyBtn.textContent = "Verify proof ledger";
+    }
+   };
+
+   const traceBtn = document.createElement("button");
+   traceBtn.className = "secondary";
+   traceBtn.textContent = "View Intelligence & Traceability";
+
+   traceBtn.onclick = async () => {
+    if (traceBtn.dataset.loaded === "true") {
+     traceOutput.style.display =
+      traceOutput.style.display === "none" ? "block" : "none";
+     return;
+    }
+
+    traceBtn.disabled = true;
+    traceBtn.textContent = "Loading traceability...";
+
+    try {
+     const result = await api(
+      `/api/v1/persistent-investigations/${encodeURIComponent(id)}/traceability`
+     );
+
+     traceOutput.textContent = JSON.stringify({
+      investigation_id: id,
+      traceability: result.traceability,
+      chain_integrity: result.chain_integrity,
+      human_approval_required: result.human_approval_required
+     }, null, 2);
+
+     traceOutput.style.display = "block";
+     traceBtn.dataset.loaded = "true";
+     traceBtn.textContent = "Hide Intelligence & Traceability";
+    } catch (error) {
+     traceOutput.textContent =
+      `Investigation: ${id}\nUnable to load traceability: ${error.message}`;
+     traceOutput.style.display = "block";
+     traceBtn.textContent = "Retry Traceability";
+    } finally {
+     traceBtn.disabled = false;
+    }
+   };
+
+   actions.append(verifyBtn, traceBtn);
+   item.append(top, actions, output);
+   host.appendChild(item);
+  }
+ } catch (error) {
+  host.textContent = error.message;
+ }
+}
+
+refreshAll();
+</script>
+</body>
+</html>
