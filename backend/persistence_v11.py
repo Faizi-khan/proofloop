@@ -107,6 +107,119 @@ class InvestigationStore:
             "event_hash": digest
         }
 
+    def start_run(self, request_data):
+        """Create a running investigation before agent work begins."""
+        run_id = str(uuid.uuid4())
+        created = timestamp()
+        initial_report = {"stages": []}
+
+        with self.connect() as db:
+            db.execute(
+                """INSERT INTO investigation_runs
+                   (run_id, request_json, report_json, status,
+                    created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (
+                    run_id, canonical(request_data),
+                    canonical(initial_report), "running",
+                    created, created
+                )
+            )
+            self._append_event(
+                db, run_id, "investigation_created",
+                {"status": "running"}
+            )
+
+        return self.get_run(run_id)
+
+    def record_stage(self, run_id, stage):
+        """Append a completed stage to the run and proof ledger."""
+        if not isinstance(stage, dict):
+            return None
+
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT report_json, status FROM investigation_runs "
+                "WHERE run_id = ?",
+                (run_id,)
+            ).fetchone()
+
+            if row is None or row["status"] != "running":
+                return None
+
+            report = json.loads(row["report_json"])
+            stages = report.setdefault("stages", [])
+            stages.append(stage)
+
+            db.execute(
+                """UPDATE investigation_runs
+                   SET report_json = ?, updated_at = ?
+                   WHERE run_id = ?""",
+                (canonical(report), timestamp(), run_id)
+            )
+            self._append_event(
+                db, run_id, "stage_recorded", stage
+            )
+
+        return self.get_run(run_id)
+
+    def complete_run(self, run_id, report):
+        """Store the final report and close the live run."""
+        status = str(report.get("status", "unknown"))
+
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT run_id FROM investigation_runs WHERE run_id = ?",
+                (run_id,)
+            ).fetchone()
+
+            if row is None:
+                return None
+
+            db.execute(
+                """UPDATE investigation_runs
+                   SET report_json = ?, status = ?, updated_at = ?
+                   WHERE run_id = ?""",
+                (canonical(report), status, timestamp(), run_id)
+            )
+            self._append_event(
+                db, run_id, "investigation_completed",
+                {"status": status}
+            )
+
+        return self.get_run(run_id)
+
+    def fail_run(self, run_id, error):
+        """Record an unexpected worker failure without hiding it."""
+        report = {
+            "status": "error",
+            "summary": "The live investigation worker failed.",
+            "error": str(error)[:1000],
+            "stages": []
+        }
+
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT run_id FROM investigation_runs WHERE run_id = ?",
+                (run_id,)
+            ).fetchone()
+
+            if row is None:
+                return None
+
+            db.execute(
+                """UPDATE investigation_runs
+                   SET report_json = ?, status = 'error', updated_at = ?
+                   WHERE run_id = ?""",
+                (canonical(report), timestamp(), run_id)
+            )
+            self._append_event(
+                db, run_id, "investigation_failed",
+                {"error": str(error)[:1000]}
+            )
+
+        return self.get_run(run_id)
+
     def create_run(self, request_data, report):
         run_id = str(uuid.uuid4())
         created = timestamp()

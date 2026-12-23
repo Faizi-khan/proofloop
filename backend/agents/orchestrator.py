@@ -20,7 +20,7 @@ class OrchestratorAgent:
         self.multi_agent_reasoning = MultiAgentReasoningAgent()
         self.adversarial_verifier = AdversarialVerifier()
 
-    def investigate(self, request, case=None, evidence=None, facts=None):
+    def investigate(self, request, case=None, evidence=None, facts=None, on_stage=None):
         run_id = str(uuid4())
         started = datetime.now(timezone.utc).isoformat()
         stages = []
@@ -37,11 +37,18 @@ class OrchestratorAgent:
         }
 
         def stage(name, status, details):
-            stages.append({
+            stage_record = {
                 "stage": name,
                 "status": status,
                 "details": details
-            })
+            }
+            stages.append(stage_record)
+            if callable(on_stage):
+                try:
+                    on_stage(stage_record)
+                except Exception:
+                    # Activity logging must not change agent decisions.
+                    pass
 
         def finish(status, summary):
             return self._result(

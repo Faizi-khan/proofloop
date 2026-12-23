@@ -4,6 +4,7 @@ from backend.persistence_v11 import InvestigationStore
 from backend.agents.orchestrator import OrchestratorAgent
 from backend.agents.traceability import TraceabilityAgent
 import os
+from threading import Thread
 import uuid
 from datetime import datetime, timezone
 
@@ -654,6 +655,88 @@ def create_app(test_config=None):
             "chain_integrity": store.verify_chain(run_id),
             "human_approval_required": True
         }), 200
+
+    @app.route("/api/v1/live-investigations", methods=["POST"])
+    def start_live_investigation():
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            return jsonify({"error": "JSON object required"}), 400
+
+        investigation_request = data.get("request")
+        if not isinstance(investigation_request, dict):
+            return jsonify({"error": "request object required"}), 400
+
+        case = data.get("case")
+        evidence = data.get("evidence", [])
+        facts = data.get("facts", {})
+
+        if case is not None and not isinstance(case, dict):
+            return jsonify({"error": "case must be an object"}), 400
+        if not isinstance(evidence, list):
+            return jsonify({"error": "evidence must be a list"}), 400
+        if not isinstance(facts, dict):
+            return jsonify({"error": "facts must be an object"}), 400
+
+        store_path = app.config.get(
+            "INVESTIGATION_DATABASE",
+            "data/proofloop_investigations.sqlite3"
+        )
+        store = InvestigationStore(store_path)
+        saved = store.start_run(data)
+        run_id = saved["run_id"]
+
+        def run_worker():
+            worker_store = InvestigationStore(store_path)
+            try:
+                report = OrchestratorAgent().investigate(
+                    investigation_request,
+                    case=case,
+                    evidence=evidence,
+                    facts=facts,
+                    on_stage=lambda item: worker_store.record_stage(
+                        run_id, item
+                    )
+                )
+                worker_store.complete_run(run_id, report)
+            except Exception as exc:
+                app.logger.exception(
+                    "Live investigation worker failed: %s", run_id
+                )
+                worker_store.fail_run(run_id, exc)
+
+        Thread(
+            target=run_worker,
+            name=f"proofloop-{run_id[:8]}",
+            daemon=True
+        ).start()
+
+        return jsonify({
+            "run_id": run_id,
+            "status": "running",
+            "activity_url": f"/api/v1/live-investigations/{run_id}"
+        }), 202
+
+    @app.route(
+        "/api/v1/live-investigations/<run_id>",
+        methods=["GET"]
+    )
+    def get_live_investigation(run_id):
+        store = InvestigationStore(
+            app.config.get(
+                "INVESTIGATION_DATABASE",
+                "data/proofloop_investigations.sqlite3"
+            )
+        )
+        result = store.get_run(run_id)
+        if result is None:
+            return jsonify({"error": "Investigation not found"}), 404
+        return jsonify(result), 200
+
+    @app.route("/live-agent-activity", methods=["GET"])
+    def live_agent_activity():
+        from flask import render_template
+        return render_template("live_agent_activity.html")
 
     @app.route("/dashboard", methods=["GET"])
     def dashboard():
