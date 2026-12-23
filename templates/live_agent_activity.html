@@ -115,6 +115,49 @@ pre{
  .panel{padding:15px}
  .metrics{grid-template-columns:1fr 1fr}
 }
+
+/* Live agent network */
+.network-panel{
+ background:radial-gradient(ellipse at 50% 50%,#172b49 0%,#101a2c 72%);
+ border:1px solid #304766;border-radius:14px;padding:15px;
+ margin:18px 0 12px;overflow:hidden;
+}
+.network-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.network-head h3{margin:0}
+.network-wrap{width:100%;overflow-x:auto;margin-top:12px}
+.agent-svg{display:block;width:100%;min-width:650px;height:auto}
+.agent-link{stroke:#344b69;stroke-width:3;fill:none}
+.agent-link.done{stroke:#42b9a0;stroke-opacity:.8}
+.agent-link.flow{
+ stroke:#78caff;stroke-width:4;stroke-dasharray:9 13;
+ animation:networkFlow 1s linear infinite;
+ filter:drop-shadow(0 0 4px #55aaff);
+}
+.agent-node{fill:#1c2d46;stroke:#536984;stroke-width:2}
+.agent-node.done{fill:#16463e;stroke:#52d6a0}
+.agent-node.latest{stroke:#83c8ff;stroke-width:4;filter:drop-shadow(0 0 9px #4bafff)}
+.agent-node.skipped{fill:#292f3b;stroke:#687487;stroke-dasharray:4 4}
+.agent-node.failed{fill:#4b2634;stroke:#ff7889}
+.agent-number{fill:#edf3ff;font-size:13px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+.agent-label{fill:#e5efff;font-size:12px;font-weight:700;text-anchor:middle}
+.agent-state{fill:#9aabc5;font-size:10px;text-anchor:middle}
+.network-legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:9px}
+.network-legend span{font-size:11px;color:var(--muted)}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.network-caption{font-size:11px;color:var(--muted);margin:10px 0 0}
+@keyframes networkFlow{to{stroke-dashoffset:-44}}
+@keyframes nodePulse{
+ 0%,100%{filter:drop-shadow(0 0 3px #55aaff)}
+ 50%{filter:drop-shadow(0 0 13px #55aaff)}
+}
+.agent-node.latest{animation:nodePulse 1.5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+ .agent-link.flow,.agent-node.latest{animation:none}
+}
+@media(max-width:720px){
+ .network-panel{padding:12px}
+}
+
 </style>
 </head>
 <body>
@@ -159,6 +202,71 @@ pre{
     <div id="summary" class="empty">Choose an investigation to inspect its activity.</div>
     <div class="progress"><span id="progressBar"></span></div>
     <div id="timeline"></div>
+
+   <section class="network-panel">
+    <div class="network-head">
+     <div>
+      <h3>Live Agent Network</h3>
+      <p class="muted small" style="margin:5px 0 0">
+       Follow the investigation as recorded agent stages arrive.
+      </p>
+     </div>
+     <span class="pill" id="networkStatus">Waiting for activity</span>
+    </div>
+    <div class="network-wrap">
+     <svg id="agentNetwork" class="agent-svg"
+          viewBox="0 0 960 175" role="img"
+          aria-label="PROOFLOOP agent workflow network">
+      <path class="agent-link" d="M112 65 H208 M272 65 H368 M432 65 H528 M592 65 H688 M752 65 H848"/>
+      <g>
+       <circle class="agent-node" cx="80" cy="65" r="23"/>
+       <text class="agent-number" x="80" y="65">1</text>
+       <text class="agent-label" x="80" y="112">Intake</text>
+       <text class="agent-state" x="80" y="130">Waiting</text>
+      </g>
+      <g>
+       <circle class="agent-node" cx="240" cy="65" r="23"/>
+       <text class="agent-number" x="240" y="65">2</text>
+       <text class="agent-label" x="240" y="112">Evidence</text>
+       <text class="agent-state" x="240" y="130">Waiting</text>
+      </g>
+      <g>
+       <circle class="agent-node" cx="400" cy="65" r="23"/>
+       <text class="agent-number" x="400" y="65">3</text>
+       <text class="agent-label" x="400" y="112">Reasoning</text>
+       <text class="agent-state" x="400" y="130">Waiting</text>
+      </g>
+      <g>
+       <circle class="agent-node" cx="560" cy="65" r="23"/>
+       <text class="agent-number" x="560" y="65">4</text>
+       <text class="agent-label" x="560" y="112">Verification</text>
+       <text class="agent-state" x="560" y="130">Waiting</text>
+      </g>
+      <g>
+       <circle class="agent-node" cx="720" cy="65" r="23"/>
+       <text class="agent-number" x="720" y="65">5</text>
+       <text class="agent-label" x="720" y="112">Challenge</text>
+       <text class="agent-state" x="720" y="130">Waiting</text>
+      </g>
+      <g>
+       <circle class="agent-node" cx="880" cy="65" r="23"/>
+       <text class="agent-number" x="880" y="65">6</text>
+       <text class="agent-label" x="880" y="112">Policy</text>
+       <text class="agent-state" x="880" y="130">Waiting</text>
+      </g>
+     </svg>
+    </div>
+    <div class="network-legend">
+     <span><i class="legend-dot" style="background:#52d6a0"></i>Recorded</span>
+     <span><i class="legend-dot" style="background:#83c8ff"></i>Latest update</span>
+     <span><i class="legend-dot" style="background:#687487"></i>Skipped</span>
+     <span><i class="legend-dot" style="background:#ff7889"></i>Error</span>
+    </div>
+    <p class="network-caption" id="networkCaption">
+     The network will update when the backend records an agent stage.
+    </p>
+   </section>
+
    </div>
   </div>
  </section>
@@ -268,6 +376,64 @@ function stageDescription(stage){
  }
  return d.reason||d.summary||"Stage output recorded.";
 }
+
+function renderAgentNetwork(stages,run){
+ const names=[
+  "intake","evidence_intelligence","multi_agent_reasoning",
+  "adversarial_verification","challenge","policy"
+ ];
+ const svg=$("agentNetwork");
+ const groups=Array.from(svg.querySelectorAll("g"));
+ const links=Array.from(svg.querySelectorAll(".agent-link"));
+ const byName=new Map(stages.map(s=>[s.stage,s]));
+ const latest=stages.length?stages[stages.length-1].stage:null;
+ let recorded=0;
+
+ groups.forEach((group,index)=>{
+  const name=names[index];
+  const stage=byName.get(name);
+  const circle=group.querySelector(".agent-node");
+  const state=group.querySelector(".agent-state");
+
+  circle.setAttribute("class","agent-node");
+  if(stage){
+   recorded++;
+   if(stage.status==="skipped"){
+    circle.classList.add("skipped");
+    state.textContent="Skipped";
+   }else if(["error","failed"].includes(String(stage.status).toLowerCase())){
+    circle.classList.add("failed");
+    state.textContent="Error";
+   }else{
+    circle.classList.add("done");
+    state.textContent="Recorded";
+   }
+   if(name===latest)circle.classList.add("latest");
+  }else{
+   state.textContent="Waiting";
+  }
+ });
+
+ links.forEach((link,index)=>{
+  link.setAttribute("class","agent-link");
+  const destination=names[index+1];
+  const stage=byName.get(destination);
+  if(stage){
+   if(stage.status!=="skipped"&&!["error","failed"].includes(String(stage.status).toLowerCase())){
+    link.classList.add("done");
+   }
+   if(destination===latest)link.classList.add("flow");
+  }
+ });
+
+ const running=run.status==="running";
+ $("networkStatus").textContent=running?"Receiving stage updates":
+  (recorded?"Investigation recorded":"No stage activity");
+ $("networkCaption").textContent=running
+  ? `${recorded} of ${names.length} stages recorded. The moving connection marks the latest recorded stage, not hidden model activity.`
+  : `${recorded} of ${names.length} stages recorded. The network reflects the saved investigation results.`;
+}
+
 function renderRuns(runs){
  const host=$("runs");
  host.textContent="";
@@ -342,6 +508,7 @@ async function selectRun(id){
   const stages=report.stages||[];
   $("summary").innerHTML=`<strong>${run.demo?"Demonstration investigation":"Investigation"}</strong><br>${run.run_id}<br><br>${pill(run.status)} <span class="muted small">Updated ${run.updated_at||"—"}</span>`;
   renderTimeline(stages,run.status);
+  renderAgentNetwork(stages,run);
   $("outcome").textContent=pretty(run.status);
   $("escalation").textContent=report.escalation_required?"Required":"Not flagged";
   $("escalation").className=report.escalation_required?"warn":"good";
