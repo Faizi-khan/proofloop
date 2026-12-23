@@ -3,183 +3,410 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROOFLOOP | Live Agent Activity</title>
+<meta name="theme-color" content="#0a1020">
+<title>PROOFLOOP | Investigation Activity</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#182238;
---line:#26334d;--text:#e8eefb;--muted:#94a3bd;--blue:#65a6ff;
---green:#48d6a0;--red:#ff7185;--yellow:#f4c76a}
+:root{
+ color-scheme:dark;
+ --bg:#090f1d;--panel:#111b2e;--panel2:#17243a;
+ --line:#293a55;--text:#edf3ff;--muted:#9aabc5;
+ --blue:#75adff;--green:#52d6a0;--yellow:#f4c76a;--red:#ff7889;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:20px 5%;border-bottom:1px solid var(--line)}
-main{max-width:1100px;margin:auto;padding:22px 5%}
-a{color:var(--blue)}
-.panel{background:var(--panel);border:1px solid var(--line);
-border-radius:12px;padding:16px;margin:14px 0;min-width:0}
-h1{font-size:22px;margin:0}
-h2{font-size:17px;margin:0 0 12px}
-.muted{color:var(--muted);font-size:13px}
-button{font:inherit;padding:9px 13px;border-radius:8px;
-border:1px solid var(--line);background:var(--panel2);color:var(--text)}
-button:disabled{opacity:.5}
-.run{padding:12px;border:1px solid var(--line);border-radius:9px;
-margin:8px 0;overflow-wrap:anywhere}
-.run button{width:100%;text-align:left}
-.stage{border-left:3px solid var(--blue);padding:10px 12px;
-margin:10px 0;background:var(--panel2);border-radius:0 8px 8px 0}
-.stage h3{font-size:14px;margin:0 0 6px}
-.stage pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;
-color:#c7d5ef;background:#0b1222;padding:10px;border-radius:7px}
-.status{display:inline-block;padding:4px 8px;border-radius:20px;
-background:#26334d;font-size:11px}
+body{
+ margin:0;background:
+ radial-gradient(ellipse at 15% 0%,#142747 0%,transparent 45%),
+ var(--bg);color:var(--text);
+ font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+}
+header{
+ padding:22px max(5%,calc((100% - 1120px)/2));
+ border-bottom:1px solid var(--line);
+ background:#0a1222dd;
+}
+.brand{font-size:12px;letter-spacing:3px;color:var(--blue);font-weight:800}
+h1{font-size:clamp(24px,4vw,34px);margin:10px 0 5px}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 7px}
+p{line-height:1.55}
+a{color:var(--blue);text-decoration:none}
+main{max-width:1120px;margin:auto;padding:25px 5% 55px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.panel{
+ background:linear-gradient(145deg,#131f34,#10192a);
+ border:1px solid var(--line);border-radius:15px;
+ padding:19px;margin:15px 0;min-width:0;
+}
+.hero{
+ display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;
+}
+.hero p{margin:6px 0}
+button{
+ border:1px solid #4a79b5;background:#24528b;color:white;
+ border-radius:10px;padding:12px 17px;font-weight:700;
+ font-size:14px;cursor:pointer;
+}
+button:hover{background:#3069ad}
+button:disabled{opacity:.55;cursor:wait}
+.secondary{background:var(--panel2);border-color:var(--line)}
+.notice{
+ background:#192942;border:1px solid #354d70;color:#c9dcf8;
+ border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.6;
+}
+.pill{
+ display:inline-block;border-radius:30px;padding:5px 9px;
+ font-size:11px;font-weight:750;letter-spacing:.3px;
+ background:#26364f;color:#dce8fb;
+}
 .good{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}
-#output{overflow-wrap:anywhere}
-@media(max-width:600px){main{padding:15px 4%}.panel{padding:12px}}
+.pill.good{background:#153b35;color:#7be2b6}
+.pill.warn{background:#42351d;color:#f5d17d}
+.pill.bad{background:#482431;color:#ff9ba8}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:15px}
+.run{
+ border:1px solid var(--line);border-radius:10px;padding:12px;
+ margin:8px 0;overflow-wrap:anywhere;
+}
+.run button{
+ width:100%;text-align:left;background:transparent;
+ border:0;padding:3px;color:var(--text);font-weight:600;
+}
+.run.selected{border-color:var(--blue);background:#172943}
+.run small{display:block;color:var(--muted);margin-top:7px}
+.run-status{font-size:11px;color:var(--muted)}
+.progress{
+ height:6px;background:#26344c;border-radius:20px;overflow:hidden;
+ margin:14px 0;
+}
+.progress span{display:block;height:100%;background:var(--blue);width:0%}
+.stage{
+ display:grid;grid-template-columns:35px minmax(0,1fr);
+ gap:12px;padding:14px 0;border-bottom:1px solid var(--line);
+}
+.stage:last-child{border-bottom:0}
+.stage-icon{
+ width:32px;height:32px;border-radius:50%;
+ display:grid;place-items:center;background:#26364f;color:var(--blue);
+ font-weight:800;font-size:13px;
+}
+.stage-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stage p{margin:5px 0;color:var(--muted);font-size:13px}
+.stage details{margin-top:8px}
+details summary{color:var(--blue);cursor:pointer;font-size:12px}
+pre{
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ background:#0a1221;border:1px solid var(--line);
+ padding:12px;border-radius:9px;color:#cbd9ed;
+ font-size:11px;line-height:1.5;max-height:350px;overflow:auto;
+}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{background:var(--panel2);border:1px solid var(--line);
+ border-radius:10px;padding:12px;min-width:0}
+.metric strong{display:block;font-size:20px;margin-top:5px}
+.metric span{font-size:11px;color:var(--muted)}
+.hash{overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:11px}
+.empty{padding:18px 0;color:var(--muted);font-size:13px}
+@media(max-width:720px){
+ main{padding:17px 4% 40px}
+ .grid{grid-template-columns:1fr}
+ .hero{grid-template-columns:1fr}
+ .hero button{width:100%}
+ .panel{padding:15px}
+ .metrics{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>PROOF<span style="color:var(--blue)">LOOP</span> / Live Agent Activity</h1>
-  <p class="muted">Read-only view of recorded investigation stages and proof-ledger events.</p>
-  <a href="/dashboard">Back to dashboard</a>
+ <div class="brand">PROOFLOOP / INVESTIGATION SYSTEM</div>
+ <h1>Live Agent Activity</h1>
+<p>This page is read-only. Visitors cannot approve cases or execute actions.</p>
+ <p class="muted">Follow an investigation from intake to policy checks, with its recorded results.</p>
+ <a href="/dashboard">← Back to dashboard</a>
 </header>
+
 <main>
-  <section class="panel">
-    <h2>Investigation runs</h2>
-    <p class="muted">Select a run to inspect its recorded activity. This page cannot approve cases or execute actions.</p>
-    <div id="runs" class="muted">Loading investigations...</div>
-    <p><button id="refresh">Refresh activity</button>
-       <span id="connection" class="muted">Connecting...</span></p>
-  </section>
-  <section class="panel">
-    <h2>Selected investigation</h2>
-    <div id="summary" class="muted">Select an investigation above.</div>
+ <section class="panel hero">
+  <div>
+   <span class="pill">PUBLIC DEMO · READ ONLY</span>
+   <h2 style="margin-top:12px">See how PROOFLOOP investigates a case</h2>
+   <p class="muted">Start a fixed damaged-laptop refund scenario and watch the actual backend agents process it.</p>
+  </div>
+  <button id="demoButton">▶ Run Demo Investigation</button>
+ </section>
+
+ <div class="notice">
+  <strong>Simulation notice:</strong> The demo uses fictional sample evidence.
+  Starting it creates a demonstration record in the proof ledger. It does not
+  create a real customer case, approve a refund, or transfer money.
+ </div>
+
+ <section class="panel">
+  <div class="hero">
+   <div>
+    <h2>Investigation workspace</h2>
+    <p class="muted small" id="connection">Connecting to backend...</p>
+   </div>
+   <button class="secondary" id="refresh">Refresh</button>
+  </div>
+  <div class="grid">
+   <div>
+    <h3>Recorded investigations</h3>
+    <div id="runs" class="empty">Loading runs...</div>
+   </div>
+   <div>
+    <div id="summary" class="empty">Choose an investigation to inspect its activity.</div>
+    <div class="progress"><span id="progressBar"></span></div>
     <div id="timeline"></div>
-  </section>
-  <section class="panel">
-    <h2>Agent intelligence and final report</h2>
-    <pre id="output" class="muted">No report selected.</pre>
-  </section>
-  <section class="panel">
-    <h2>Proof ledger</h2>
-    <div id="ledger" class="muted">Select an investigation to inspect its events.</div>
-  </section>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>Investigation outcome</h2>
+  <div class="metrics">
+   <div class="metric"><span>Run status</span><strong id="outcome">—</strong></div>
+   <div class="metric"><span>Recorded stages</span><strong id="stageCount">0</strong></div>
+   <div class="metric"><span>Escalation</span><strong id="escalation">—</strong></div>
+  </div>
+  <div id="finalSummary" class="muted small" style="margin-top:14px">
+   Select a run to see its outcome.
+  </div>
+  <details style="margin-top:14px">
+   <summary>Inspect full intelligence output (JSON)</summary>
+   <pre id="intelligence">No report selected.</pre>
+  </details>
+ </section>
+
+ <section class="panel">
+  <h2>Proof ledger integrity</h2>
+  <div id="integrity" class="muted small">Select an investigation to inspect its ledger.</div>
+  <details style="margin-top:14px">
+   <summary>Inspect recorded ledger events</summary>
+   <div id="ledger"></div>
+  </details>
+ </section>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
 let selected=null;
-let timer=null;
+let pollTimer=null;
+let runsCache=[];
 
-function safeStatus(value){
- return String(value||"unknown").replaceAll("_"," ");
+const descriptions={
+ intake:"Classifies the incoming report and identifies the type and priority of the incident.",
+ evidence_intelligence:"Compares the supplied claim with the text of the provided evidence. Text matching does not authenticate documents.",
+ multi_agent_reasoning:"The Investigator and Adversarial Reviewer use separate model calls when cloud AI is configured. Otherwise the system reports fallback.",
+ adversarial_verification:"Runs a separate local heuristic check for possible support or contradictions. This is not an independent AI review.",
+ challenge:"Checks whether required evidence has been submitted and accepted, and checks intake confidence and human-review flags.",
+ policy:"Evaluates the supplied facts against PROOFLOOP's configured demonstration refund policy."
+};
+
+function pretty(value){
+ return String(value??"unknown").replaceAll("_"," ");
 }
-function showJson(value){
+function pill(status){
+ const s=String(status||"").toLowerCase();
+ let cls="warn";
+ if(["completed","passed","analysed","ready_for_human_decision","verified"].includes(s))cls="good";
+ if(["error","blocked","failed"].includes(s))cls="bad";
+ return `<span class="pill ${cls}">${pretty(status)}</span>`;
+}
+function json(value){
  return JSON.stringify(value??{},null,2);
 }
-async function getJson(path){
- const response=await fetch(path,{headers:{"Accept":"application/json"}});
+function safeText(element,value){
+ element.textContent=value??"";
+}
+async function api(path,options){
+ const response=await fetch(path,options||{headers:{"Accept":"application/json"}});
  let data={};
  try{data=await response.json()}catch{}
- if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);
+ if(!response.ok)throw new Error(data.error||`Request failed (${response.status})`);
  return data;
 }
-function statusClass(value){
- if(["completed","passed","analysed","ready_for_human_decision","verified"].includes(value))
-  return "good";
- if(["error","failed","blocked"].includes(value))return "bad";
- return "warn";
+function stageLabel(name){
+ const labels={
+  intake:"Intake Agent",
+  evidence_intelligence:"Evidence Intelligence",
+  multi_agent_reasoning:"Multi-Agent Reasoning",
+  adversarial_verification:"Adversarial Verification",
+  challenge:"Challenge Agent",
+  policy:"Policy Agent",
+  orchestration:"Orchestration"
+ };
+ return labels[name]||pretty(name);
 }
-async function loadRuns(){
- try{
-  const data=await getJson("/api/v1/persistent-investigations");
-  const runs=data.investigations||[];
-  const host=$("runs");
-  host.textContent="";
-  if(!runs.length){
-   host.textContent="No investigation runs recorded yet.";
-  }else{
-   runs.forEach(run=>{
-    const card=document.createElement("div");
-    card.className="run";
-    const button=document.createElement("button");
-    button.textContent=`${run.run_id} · ${safeStatus(run.status)}`;
-    button.onclick=()=>selectRun(run.run_id);
-    card.appendChild(button);
-    host.appendChild(card);
-   });
-   if(!selected)selected=runs[0].run_id;
-  }
-  $("connection").textContent="● Connected";
-  $("connection").className="good";
-  if(selected)await selectRun(selected);
- }catch(error){
-  $("runs").textContent=error.message;
-  $("connection").textContent="Connection error";
-  $("connection").className="bad";
+function stageDescription(stage){
+ const d=stage.details||{};
+ const name=stage.stage;
+ if(name==="intake"){
+  return `${pretty(d.incident_type)} incident · ${pretty(d.priority)} priority · Confidence ${Math.round((d.confidence||0)*100)}%. Required evidence: ${(d.required_evidence||[]).map(pretty).join(", ")||"not listed"}.`;
  }
+ if(name==="evidence_intelligence"){
+  if(stage.status==="skipped")return d.reason||"The required claim or evidence was not supplied.";
+  const findings=d.findings||[];
+  return `Analysis mode: ${pretty(d.analysis_mode||"unknown")}. ${findings.length} claim finding(s) recorded. ${d.notice||""}`;
+ }
+ if(name==="multi_agent_reasoning"){
+  if(stage.status==="skipped")return d.reason||"Usable claims and evidence were not available.";
+  return `Mode: ${pretty(d.mode)}. Result: ${pretty(d.status)}. ${d.reason||"Separate Investigator and Reviewer model calls are used when configured."}`;
+ }
+ if(name==="adversarial_verification"){
+  if(stage.status==="skipped")return d.reason||"The verification stage did not run.";
+  return `${(d.findings||[]).length} heuristic finding(s). ${d.escalation_required?"Escalation requested.":"No escalation flag returned."}`;
+ }
+ if(name==="challenge"){
+  const findings=d.findings||[];
+  return `${d.passed?"Required evidence checks passed.":"One or more checks were blocked."} ${findings.length} finding(s). ${d.warning||""}`;
+ }
+ if(name==="policy"){
+  const facts=d.facts_evaluated||{};
+  return `${d.policy_id||"Policy"} · ${d.policy_version||""}. Purchase age: ${facts.purchase_age_days??"—"} days; condition: ${facts.item_condition||"—"}; proof supplied: ${facts.proof_of_purchase??"—"}.`;
+ }
+ return d.reason||d.summary||"Stage output recorded.";
+}
+function renderRuns(runs){
+ const host=$("runs");
+ host.textContent="";
+ if(!runs.length){
+  host.textContent="No investigation runs recorded yet. Start the demo above.";
+  host.className="empty";
+  return;
+ }
+ host.className="";
+ runs.forEach(run=>{
+  const card=document.createElement("div");
+  card.className="run"+(run.run_id===selected?" selected":"");
+  const btn=document.createElement("button");
+  btn.textContent=(run.demo?"DEMO · ":"")+run.run_id;
+  btn.onclick=()=>selectRun(run.run_id);
+  const meta=document.createElement("small");
+  meta.textContent=pretty(run.status);
+  card.append(btn,meta);
+  host.appendChild(card);
+ });
+}
+function renderTimeline(stages,status){
+ const host=$("timeline");
+ host.textContent="";
+ const names=[
+  "intake","evidence_intelligence","multi_agent_reasoning",
+  "adversarial_verification","challenge","policy"
+ ];
+ const byName=new Map(stages.map(s=>[s.stage,s]));
+ let completed=0;
+ names.forEach((name,index)=>{
+  const stage=byName.get(name);
+  if(stage)completed++;
+  const article=document.createElement("article");
+  article.className="stage";
+  const icon=document.createElement("div");
+  icon.className="stage-icon";
+  icon.textContent=stage?(stage.status==="completed"||stage.status==="passed"?"✓":"!"):String(index+1);
+  const body=document.createElement("div");
+  const title=document.createElement("div");
+  title.className="stage-title";
+  const heading=document.createElement("strong");
+  heading.textContent=stageLabel(name);
+  title.appendChild(heading);
+  if(stage)title.insertAdjacentHTML("beforeend",pill(stage.status));
+  else title.insertAdjacentHTML("beforeend",'<span class="pill">Waiting</span>');
+  const desc=document.createElement("p");
+  desc.textContent=stage?stageDescription(stage):(
+   status==="running"?"Waiting for this stage to finish.":"This stage was not reached."
+  );
+  body.append(title,desc);
+  if(stage){
+   const details=document.createElement("details");
+   const summary=document.createElement("summary");
+   summary.textContent="View actual agent output";
+   const pre=document.createElement("pre");
+   pre.textContent=json(stage.details);
+   details.append(summary,pre);
+   body.appendChild(details);
+  }
+  article.append(icon,body);
+  host.appendChild(article);
+ });
+ $("progressBar").style.width=`${Math.round(completed/names.length*100)}%`;
+ $("stageCount").textContent=String(stages.length);
 }
 async function selectRun(id){
  selected=id;
  try{
-  const run=await getJson(`/api/v1/live-investigations/${encodeURIComponent(id)}`);
-  $("summary").textContent=
-   `Run ${run.run_id} · Status: ${safeStatus(run.status)} · `+
-   `Started: ${run.created_at||"not recorded"} · Updated: ${run.updated_at||"not recorded"}`;
+  const run=await api(`/api/v1/live-investigations/${encodeURIComponent(id)}`);
+  const report=run.report||{};
+  const stages=report.stages||[];
+  $("summary").innerHTML=`<strong>${run.demo?"Demonstration investigation":"Investigation"}</strong><br>${run.run_id}<br><br>${pill(run.status)} <span class="muted small">Updated ${run.updated_at||"—"}</span>`;
+  renderTimeline(stages,run.status);
+  $("outcome").textContent=pretty(run.status);
+  $("escalation").textContent=report.escalation_required?"Required":"Not flagged";
+  $("escalation").className=report.escalation_required?"warn":"good";
+  safeText($("finalSummary"),report.summary||"Investigation is still running.");
+  safeText($("intelligence"),json({
+   intelligence:report.intelligence,
+   escalation_required:report.escalation_required,
+   approval_blocked:report.approval_blocked,
+   human_approval_required:report.human_approval_required
+  }));
 
-  const stages=(run.report&&run.report.stages)||[];
-  const timeline=$("timeline");
-  timeline.textContent="";
-  if(!stages.length){
-   timeline.textContent=run.status==="running"
-    ?"The investigation is running. Waiting for the first completed stage..."
-    :"No stage records are available.";
-  }
-  stages.forEach((stage,index)=>{
-   const article=document.createElement("article");
-   article.className="stage";
-   const heading=document.createElement("h3");
-   heading.textContent=`${index+1}. ${safeStatus(stage.stage)} · ${safeStatus(stage.status)}`;
-   heading.className=statusClass(stage.status);
-   const details=document.createElement("pre");
-   details.textContent=showJson(stage.details);
-   article.append(heading,details);
-   timeline.appendChild(article);
-  });
-
-  $("output").textContent=showJson({
-   summary:run.report?.summary,
-   intelligence:run.report?.intelligence,
-   escalation_required:run.report?.escalation_required,
-   approval_blocked:run.report?.approval_blocked,
-   human_approval_required:run.report?.human_approval_required,
-   error:run.report?.error
-  });
-
+  const integrity=await api(`/api/v1/persistent-investigations/${encodeURIComponent(id)}/verify`);
+  $("integrity").innerHTML=`${integrity.valid?'<span class="good">✓ Ledger integrity valid</span>':'<span class="bad">Ledger integrity check failed</span>'} · ${integrity.checked_events??"—"} recorded events<br><span class="hash">${integrity.final_hash||""}</span>`;
   const ledger=$("ledger");
   ledger.textContent="";
   (run.events||[]).forEach(event=>{
-   const item=document.createElement("article");
-   item.className="stage";
-   const heading=document.createElement("h3");
-   heading.textContent=`#${event.sequence} · ${event.event_type}`;
-   const details=document.createElement("pre");
-   details.textContent=showJson(event.details);
-   const hash=document.createElement("p");
-   hash.className="muted";
-   hash.textContent=`Event hash: ${event.event_hash}`;
-   item.append(heading,details,hash);
-   ledger.appendChild(item);
+   const details=document.createElement("details");
+   const summary=document.createElement("summary");
+   summary.textContent=`#${event.sequence} · ${pretty(event.event_type)}`;
+   const pre=document.createElement("pre");
+   pre.textContent=json(event);
+   details.append(summary,pre);
+   ledger.appendChild(details);
   });
-
-  if(timer)clearTimeout(timer);
+  renderRuns(runsCache);
+  if(pollTimer)clearTimeout(pollTimer);
   if(run.status==="running"){
-   timer=setTimeout(()=>selectRun(id),1500);
+   pollTimer=setTimeout(()=>selectRun(id),1400);
   }
  }catch(error){
-  $("summary").textContent=error.message;
+  safeText($("summary"),error.message);
  }
 }
-$("refresh").onclick=loadRuns;
+async function loadRuns(){
+ try{
+  const data=await api("/api/v1/persistent-investigations");
+  runsCache=data.investigations||[];
+  $("connection").textContent="● Backend connected";
+  $("connection").className="small good";
+  if(!selected&&runsCache.length)selected=runsCache[0].run_id;
+  renderRuns(runsCache);
+  if(selected)await selectRun(selected);
+ }catch(error){
+  safeText($("connection"),"Backend connection failed: "+error.message);
+ }
+}
+async function startDemo(){
+ const button=$("demoButton");
+ button.disabled=true;
+ button.textContent="Starting investigation...";
+ try{
+  const result=await api("/api/v1/live-investigations/demo",{method:"POST"});
+  selected=result.run_id;
+  $("summary").textContent="Demo accepted. Waiting for agent stages...";
+  await loadRuns();
+  await selectRun(selected);
+ }catch(error){
+  alert("Could not start demo: "+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent="▶ Run Demo Investigation";
+ }
+}
+$("demoButton").addEventListener("click",startDemo);
+$("refresh").addEventListener("click",loadRuns);
 loadRuns();
 </script>
 </body>

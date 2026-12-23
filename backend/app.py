@@ -656,6 +656,139 @@ def create_app(test_config=None):
             "human_approval_required": True
         }), 200
 
+
+    @app.route("/api/v1/live-investigations/demo", methods=["POST"])
+    def start_live_demo():
+        """Start a fixed simulated scenario for public viewing."""
+        demo_request = {
+            "description": (
+                "DEMO SCENARIO: A customer reports that a recently "
+                "purchased laptop arrived damaged and requests a refund."
+            ),
+            "claims": [
+                "The laptop arrived damaged and the customer requests "
+                "a refund within the refund window."
+            ]
+        }
+
+        demo_case = {
+            "incident_type": "refund",
+            "confidence": 0.72,
+            "needs_human_review": False,
+            "required_evidence": [
+                "payment_record",
+                "order_record",
+                "refund_policy",
+                "delivery_status"
+            ]
+        }
+
+        demo_evidence = [
+            {
+                "id": "DEMO-PAYMENT-001",
+                "evidence_type": "payment_record",
+                "review_status": "accepted",
+                "source": "SIMULATED DEMO DATA",
+                "content": (
+                    "SIMULATED DEMO PAYMENT RECORD. "
+                    "A laptop purchase was completed seven days ago. "
+                    "This is fictional sample text, not a real receipt."
+                )
+            },
+            {
+                "id": "DEMO-ORDER-001",
+                "evidence_type": "order_record",
+                "review_status": "accepted",
+                "source": "SIMULATED DEMO DATA",
+                "content": (
+                    "SIMULATED DEMO ORDER RECORD. "
+                    "The customer ordered one laptop. "
+                    "This is fictional sample text, not a real order."
+                )
+            },
+            {
+                "id": "DEMO-POLICY-001",
+                "evidence_type": "refund_policy",
+                "review_status": "accepted",
+                "source": "SIMULATED DEMO DATA",
+                "content": (
+                    "SIMULATED DEMO REFUND POLICY. "
+                    "Refund requests are considered within 30 days. "
+                    "Damaged items are an eligible condition. "
+                    "This is sample text, not an authenticated seller policy."
+                )
+            },
+            {
+                "id": "DEMO-DELIVERY-001",
+                "evidence_type": "delivery_status",
+                "review_status": "accepted",
+                "source": "SIMULATED DEMO DATA",
+                "content": (
+                    "SIMULATED DEMO DELIVERY RECORD. "
+                    "The laptop package was reported as arriving damaged. "
+                    "This is fictional sample text, not a carrier record."
+                )
+            }
+        ]
+
+        demo_facts = {
+            "purchase_age_days": 7,
+            "proof_of_purchase": True,
+            "item_condition": "damaged"
+        }
+
+        payload = {
+            "demo": True,
+            "scenario": "damaged_laptop_refund",
+            "request": demo_request,
+            "case": demo_case,
+            "evidence": demo_evidence,
+            "facts": demo_facts
+        }
+
+        store_path = app.config.get(
+            "INVESTIGATION_DATABASE",
+            "data/proofloop_investigations.sqlite3"
+        )
+        store = InvestigationStore(store_path)
+        saved = store.start_run(payload)
+        run_id = saved["run_id"]
+
+        def run_worker():
+            worker_store = InvestigationStore(store_path)
+            try:
+                report = OrchestratorAgent().investigate(
+                    demo_request,
+                    case=demo_case,
+                    evidence=demo_evidence,
+                    facts=demo_facts,
+                    on_stage=lambda item: worker_store.record_stage(
+                        run_id, item
+                    )
+                )
+                worker_store.complete_run(run_id, report)
+            except Exception as exc:
+                app.logger.exception(
+                    "Live demo worker failed: %s", run_id
+                )
+                worker_store.fail_run(run_id, exc)
+
+        Thread(
+            target=run_worker,
+            name=f"proofloop-demo-{run_id[:8]}",
+            daemon=True
+        ).start()
+
+        return jsonify({
+            "run_id": run_id,
+            "status": "running",
+            "demo": True,
+            "notice": (
+                "This is a simulated scenario using fictional evidence. "
+                "No real case, approval, or payment action is performed."
+            )
+        }), 202
+
     @app.route("/api/v1/live-investigations", methods=["POST"])
     def start_live_investigation():
         data = request.get_json(silent=True)
