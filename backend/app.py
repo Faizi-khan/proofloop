@@ -64,7 +64,6 @@ def create_app(test_config=None):
     execution_agent = ExecutionAgent()
     verification_agent = VerificationAgent()
 
-    @app.route("/", methods=["GET"])
     @app.route("/health", methods=["GET"])
     def health():
         return jsonify({
@@ -870,6 +869,11 @@ def create_app(test_config=None):
     def live_agent_activity():
         from flask import render_template
         return render_template("live_agent_activity.html")
+
+    @app.route("/", methods=["GET"])
+    def home():
+        from flask import render_template
+        return render_template("index.html")
 
     @app.route("/dashboard", methods=["GET"])
     def dashboard():

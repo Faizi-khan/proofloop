@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="PROOFLOOP is an evidence-grounded AI investigation and controlled-action platform.">
+<title>PROOFLOOP | Evidence Before Action</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#0b1020;--panel:#121a2d;--panel2:#182238;
+  --line:#26334d;--text:#e8eefb;--muted:#94a3bd;
+  --blue:#65a6ff;--green:#48d6a0;--yellow:#f4c76a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+header{max-width:1180px;margin:auto;padding:22px 24px;
+display:flex;justify-content:space-between;align-items:center;gap:20px}
+.brand{font-size:23px;font-weight:850;letter-spacing:2px}
+.brand span{color:var(--blue)}
+nav{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+nav a{font-size:13px;color:var(--muted)}
+nav a:hover{color:var(--text)}
+main{max-width:1180px;margin:auto;padding:45px 24px 80px}
+.hero{padding:65px 0 75px;max-width:850px}
+.eyebrow{color:var(--green);font-size:12px;font-weight:750;
+letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(42px,7vw,76px);line-height:1.08;
+letter-spacing:-2.8px;margin:20px 0}
+h1 span{color:var(--blue)}
+.hero p{font-size:18px;color:var(--muted);max-width:680px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-block;padding:12px 19px;border-radius:9px;
+font-size:14px;font-weight:700;border:1px solid var(--line)}
+.primary{background:#203b65;border-color:#31588c}
+.secondary{background:var(--panel2)}
+.btn:hover{filter:brightness(1.2)}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+.section{margin-top:65px}
+.section-head{max-width:700px;margin-bottom:25px}
+.section-head h2{font-size:29px;letter-spacing:-.7px;margin:8px 0}
+.section-head p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);
+border-radius:14px;padding:21px;min-width:0}
+.card .number{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1px}
+.card h3{font-size:17px;margin:12px 0 7px}
+.card p{font-size:13px;color:var(--muted);margin:0}
+.workflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.step{background:var(--panel2);border:1px solid var(--line);
+padding:15px;border-radius:10px}
+.step strong{display:block;font-size:13px}
+.step span{font-size:11px;color:var(--muted)}
+.callout{margin-top:65px;padding:30px;border:1px solid var(--line);
+background:linear-gradient(120deg,#121a2d,#182238);border-radius:15px}
+.callout h2{margin:0 0 8px;font-size:25px}
+.callout p{color:var(--muted);margin:0}
+footer{border-top:1px solid var(--line);padding:25px 24px;
+color:var(--muted);font-size:12px}
+.footer-inner{max-width:1180px;margin:auto;display:flex;
+justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:700px){
+ header{padding:18px 5%}nav{gap:13px}
+ main{padding:25px 5% 55px}.hero{padding:45px 0}
+ .grid{grid-template-columns:1fr}
+ .workflow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ h1{letter-spacing:-1.5px}
+}
+@media(max-width:390px){.workflow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">PROOF<span>LOOP</span></a>
+  <nav>
+    <a href="#how-it-works">How it works</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/live-agent-activity">Live demo ↗</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">Evidence-grounded AI investigation</div>
+    <h1>Evidence before <span>action.</span></h1>
+    <p>
+      PROOFLOOP is an investigation platform designed to examine evidence,
+      challenge findings, apply policy checks and keep important actions
+      under human control.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="/live-agent-activity">Explore live demo ↗</a>
+      <a class="btn secondary" href="/dashboard">Open dashboard</a>
+    </div>
+    <div class="note">
+      Public demo · Fictional investigation data · No real payments are processed
+    </div>
+  </section>
+
+  <section class="section" id="how-it-works">
+    <div class="section-head">
+      <div class="eyebrow">The investigation process</div>
+      <h2>From a claim to a reviewable decision.</h2>
+      <p>
+        Each stage has a defined job. Findings and recorded events make
+        the investigation easier to inspect.
+      </p>
+    </div>
+    <div class="workflow">
+      <div class="step"><strong>01 · Intake</strong><span>Receive the case and claims</span></div>
+      <div class="step"><strong>02 · Evidence</strong><span>Organize relevant evidence</span></div>
+      <div class="step"><strong>03 · Reasoning</strong><span>Examine the available information</span></div>
+      <div class="step"><strong>04 · Challenge</strong><span>Look for gaps and contradictions</span></div>
+      <div class="step"><strong>05 · Policy</strong><span>Check applicable rules</span></div>
+      <div class="step"><strong>06 · Human review</strong><span>Keep approval under human control</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div class="eyebrow">Built around accountability</div>
+      <h2>What PROOFLOOP is designed to do.</h2>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="number">01 / EVIDENCE</div>
+        <h3>Evidence-led investigations</h3>
+        <p>Connect case claims with submitted evidence and make gaps easier to identify.</p>
+      </article>
+      <article class="card">
+        <div class="number">02 / CHALLENGE</div>
+        <h3>Adversarial review</h3>
+        <p>Challenge preliminary findings instead of treating the first result as final.</p>
+      </article>
+      <article class="card">
+        <div class="number">03 / CONTROL</div>
+        <h3>Human-controlled actions</h3>
+        <p>Require appropriate human approval before the controlled demo execution step.</p>
+      </article>
+      <article class="card">
+        <div class="number">04 / VERIFICATION</div>
+        <h3>Recorded verification</h3>
+        <p>Check the recorded result of the simulated execution workflow.</p>
+      </article>
+      <article class="card">
+        <div class="number">05 / TRACEABILITY</div>
+        <h3>Investigation history</h3>
+        <p>Keep an ordered record of investigation events and check the hash chain.</p>
+      </article>
+      <article class="card">
+        <div class="number">06 / INSPECTION</div>
+        <h3>Visible agent activity</h3>
+        <p>Inspect completed investigation stages, findings and recorded relationships.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="callout">
+    <h2>See an investigation in action.</h2>
+    <p>Open the public demo to follow a sample case through its recorded stages.</p>
+    <div class="actions">
+      <a class="btn primary" href="/live-agent-activity">Open live agent activity ↗</a>
+      <a class="btn secondary" href="/dashboard">Go to dashboard</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2026 PROOFLOOP · Evidence-grounded investigation platform</span>
+    <span>Demo actions are simulated. Human review remains part of the workflow.</span>
+  </div>
+</footer>
+</body>
+</html>
